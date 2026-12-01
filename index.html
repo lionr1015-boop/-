@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183b52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="マイ給与管理">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>マイ給与管理</title>
+<style>
+:root{--navy:#183b52;--green:#218363;--bg:#f4f7f8;--line:#e2e8eb;--muted:#657782}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:#182b35;padding-bottom:88px}
+header{background:var(--navy);color:white;padding:20px 18px 18px;padding-top:calc(18px + env(safe-area-inset-top))}
+header .top{display:flex;justify-content:space-between;align-items:center;font-weight:700;letter-spacing:.08em}
+header h1{font-size:23px;margin:15px 0 5px}header small{color:#d0e1ea}
+.total-label{font-size:12px;color:#d0e1ea;margin-top:18px}.total{font-size:32px;font-weight:800;margin:2px 0}
+main{max-width:650px;margin:auto;padding:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:7px 2px;border-radius:10px}nav button.active{background:#e1f1eb;color:#176b50;font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #19384a08}
+h2{font-size:18px;margin:5px 0 12px}h3{font-size:14px;margin:0 0 9px}.muted{color:var(--muted);font-size:12px}
+.month{display:flex;justify-content:space-between;align-items:center}.month strong{font-size:20px}
+button,.btn{cursor:pointer}.arrow{border:0;background:#edf2f4;border-radius:10px;padding:10px 14px;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f2f5f6;border-radius:12px;padding:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:4px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #ccd7dc;border-radius:10px;background:white;font-size:16px;color:#172a33}
+input[type=radio]{width:auto}.radio{display:flex;gap:15px;align-items:center;margin:10px 0}.radio label{margin:0;font-weight:500}
+.primary{border:0;background:var(--green);color:white;border-radius:11px;padding:13px 15px;width:100%;font-weight:700;font-size:15px;margin-top:12px}
+.secondary{border:1px solid #cbd7dc;background:white;border-radius:10px;padding:9px 12px;color:#29404b}
+.danger{border:0;background:#fff0f0;color:#b33;border-radius:8px;padding:7px 10px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.money{font-weight:750;white-space:nowrap}.green{color:var(--green)}.preview{background:#edf5f1;border-radius:12px;padding:13px;margin-top:12px}.preview strong{font-size:25px;color:var(--green)}
+.bar{height:9px;background:#e7ecee;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#269a77}
+.hidden{display:none!important}.pill{display:inline-block;background:#eaf2f6;color:#365568;border-radius:20px;padding:5px 9px;font-size:11px}
+.smallbtn{border:0;background:transparent;color:#b33;padding:6px}
+footer{font-size:11px;color:var(--muted);line-height:1.6;padding:10px}
+</style>
+</head>
+<body>
+<header><div class="top"><span>◈ MY PAY</span><span style="font-size:11px">給与管理</span></div><h1>マイ給与管理</h1><small>アルバイトの収入・勤務・貯金をまとめて管理</small><div class="total-label">選択月の給与合計</div><div class="total" id="headerTotal">¥0</div><small id="headerSub"></small></header>
+<main>
+<section id="home" class="page">
+ <div class="card">
+  <h2>月別収支</h2>
+  <div class="month"><button class="arrow" id="prev">‹</button><strong id="monthTitle"></strong><button class="arrow" id="next">›</button></div>
+  <button class="secondary" style="width:100%;margin-top:10px" id="thisMonth">今月に戻る</button>
+ </div>
+ <div class="grid">
+  <div class="stat"><small>給与収入</small><strong class="green" id="income">¥0</strong></div>
+  <div class="stat"><small>支出合計</small><strong id="expenseTotal">¥0</strong></div>
+  <div class="stat"><small>勤務回数</small><strong id="workCount">0回</strong></div>
+  <div class="stat"><small>年間給与累計</small><strong id="yearTotal">¥0</strong></div>
+ </div>
+ <div class="card"><h2>バイト先別収入</h2><div id="jobTotals"></div></div>
+ <div class="card"><h2>選択月の勤務履歴</h2><div id="recent"></div></div>
+ <div class="card"><h2>直近6か月の給与</h2><div id="chart"></div></div>
+</section>
+<section id="record" class="page hidden">
+ <div class="card"><h2>勤務を登録</h2>
+ <label>勤務先</label><select id="workJob"></select>
+ <label>勤務日</label><input type="date" id="workDate">
+ <div id="lessonFields">
+  <span class="pill">塾講師・コマ給</span>
+  <label>授業形式</label><div class="radio"><label><input type="radio" name="lessonType" value="1対1" checked> 1対1（1,900円）</label><label><input type="radio" name="lessonType" value="1対2"> 1対2（2,100円）</label></div>
+  <label>コマ数</label><input type="number" id="lessonCount" min="1" step="1" value="1">
+  <div class="preview"><small>今回の給与（80分／コマ）</small><br><strong id="lessonPreview">¥1,900</strong></div>
+ </div>
+ <div id="hourFields" class="hidden">
+  <span class="pill">時給制・1分単位</span>
+  <label>通常時給（円）</label><input type="number" id="hourRate" min="1" step="1">
+  <label>出勤時刻</label><input type="time" id="startTime" value="18:00">
+  <label>退勤時刻</label><input type="time" id="endTime" value="23:00">
+  <label>休憩時間（分）</label><input type="number" id="breakMinutes" min="0" step="1" value="0" placeholder="例：75">
+  <label><input type="checkbox" id="breakExact" style="width:auto"> 休憩の開始時刻も指定する</label>
+  <div id="breakStartWrap" class="hidden"><label>休憩開始時刻</label><input type="time" id="breakStart" value="21:00"></div>
+  <div class="preview" id="hourPreview"><small>給与の自動計算</small><p id="hourBreakdown">出退勤時刻を入力してください</p><strong id="hourPay">—</strong></div>
+ </div>
+ <button class="primary" id="addWork">勤務を登録する</button>
+ </div>
+ <div class="card"><h2>勤務記録一覧</h2><div id="allEntries"></div></div>
+</section>
+<section id="jobs" class="page hidden">
+ <div class="card"><h2>勤務先・給与設定</h2><div id="jobList"></div></div>
+ <div class="card"><h2>新しい勤務先を追加</h2>
+ <label>勤務先名</label><input id="newJobName" placeholder="例：イベントスタッフ">
+ <label>給与方式</label><select id="newJobType"><option value="hourly">時給制</option><option value="lesson">コマ給制（80分／コマ）</option></select>
+ <label id="newRateLabel">通常時給（円）</label><input type="number" id="newJobRate" value="1200" min="1">
+ <button class="primary" id="addJob">勤務先を追加</button>
+ </div>
+</section>
+<section id="money" class="page hidden">
+ <div class="card"><h2>支出を登録</h2><label>内容・分類</label><input id="expenseName" value="食費"><label>金額（円）</label><input id="expenseAmount" type="number" min="1" placeholder="例：1500"><button class="primary" id="addExpense">支出を追加</button></div>
+ <div class="card"><h2>選択月の支出</h2><div id="expenseList"></div></div>
+ <div class="card"><h2>貯金目標</h2><label>目標金額（円）</label><input id="goal" type="number" value="100000"><label>現在の貯金額（円）</label><input id="saved" type="number" value="0"><div class="preview"><strong id="goalPct">0%</strong><div class="bar"><i id="goalBar" style="width:0%"></i></div><p id="goalRemain"></p></div></div>
+ <div class="card"><h2>データのバックアップ</h2><p class="muted">勤務先・勤務記録・支出・貯金設定をJSONファイルに保存できます。機種変更やブラウザデータ削除の前にバックアップしてください。</p><button class="secondary" id="exportData" style="width:100%">バックアップを書き出す</button><label>バックアップを復元</label><input type="file" id="importData" accept="application/json,.json"><p class="muted">復元すると現在のデータはバックアップ内容で置き換わります。</p></div>
+</section>
+<footer>データはこの端末のブラウザ内に保存されます。ブラウザデータの削除・端末変更時に備え、定期的にバックアップをダウンロードしてください。給与は概算です。勤務先の賃金規則・休憩時刻・端数処理を確認してください。</footer>
+</main>
+<nav><button data-tab="home" class="active">⌂<br>ホーム</button><button data-tab="record">＋<br>勤務登録</button><button data-tab="jobs">▣<br>勤務先</button><button data-tab="money">￥<br>家計管理</button></nav>
+<script>
+const $=id=>document.getElementById(id), yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const today=new Date(), iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let data=JSON.parse(localStorage.getItem('mypay-data')||'null')||{
+ jobs:[{name:'塾講師',type:'lesson',rate:1900},{name:'飲食店',type:'hourly',rate:1250}],
+ entries:[],expenses:[],goal:100000,saved:0
+};
+let selectedMonth=iso(new Date(today.getFullYear(),today.getMonth(),1)).slice(0,7);
+function save(){localStorage.setItem('mypay-data',JSON.stringify(data));render()}
+function monthEntries(){return data.entries.filter(x=>x.date.startsWith(selectedMonth))}
+function monthExpenses(){return data.expenses.filter(x=>x.date.startsWith(selectedMonth))}
+function render(){
+ const entries=monthEntries(),expenses=monthExpenses(),income=entries.reduce((s,x)=>s+x.pay,0),spend=expenses.reduce((s,x)=>s+x.amount,0);
+ $('monthTitle').textContent=selectedMonth.slice(0,4)+'年'+Number(selectedMonth.slice(5))+'月';
+ $('headerTotal').textContent=yen(income);$('headerSub').textContent=`${selectedMonth} · ${entries.length}件の勤務記録`;
+ $('income').textContent=yen(income);$('expenseTotal').textContent=yen(spend);$('workCount').textContent=entries.length+'回';
+ $('yearTotal').textContent=yen(data.entries.filter(x=>x.date.startsWith(selectedMonth.slice(0,4))).reduce((s,x)=>s+x.pay,0));
+ $('jobTotals').innerHTML=data.jobs.map(j=>{let n=entries.filter(e=>e.job===j.name).reduce((s,e)=>s+e.pay,0);return `<div class="row"><span>${esc(j.name)}</span><b>${yen(n)}</b></div><div class="bar"><i style="width:${income?n/income*100:0}%"></i></div>`}).join('')||'勤務先がありません';
+ $('recent').innerHTML=entries.slice().reverse().map(e=>`<div class="row"><div><b>${esc(e.job)}</b><div class="muted">${esc(e.date)} · ${esc(e.detail)}</div></div><b>${yen(e.pay)}</b></div>`).join('')||'<p class="muted">この月の勤務記録はありません。</p>';
+ $('allEntries').innerHTML=data.entries.slice().reverse().map(e=>`<div class="row"><div><b>${esc(e.job)}</b><div class="muted">${esc(e.date)} · ${esc(e.detail)}</div><b>${yen(e.pay)}</b></div><button class="danger" data-del-entry="${e.id}">削除</button></div>`).join('')||'<p class="muted">記録はありません。</p>';
+ $('jobList').innerHTML=data.jobs.map(j=>`<div class="card"><b>${esc(j.name)}</b><p class="muted">${j.type==='lesson'?'コマ給・80分／コマ':'時給制・深夜22:00〜翌5:00は25％割増'}</p>${j.type==='hourly'?`<label>通常時給（円）</label><input type="number" min="1" data-rate="${esc(j.name)}" value="${j.rate}">`: '<p>1対1：1,900円／1対2：2,100円</p>'}<button class="danger" data-del-job="${esc(j.name)}">勤務先を削除</button></div>`).join('');
+ $('expenseList').innerHTML=expenses.map(e=>`<div class="row"><span>${esc(e.name)}<div class="muted">${e.date}</div></span><b>${yen(e.amount)}</b><button class="danger" data-del-expense="${e.id}">削除</button></div>`).join('')||'<p class="muted">支出はありません。</p>';
+ let pct=data.goal>0?Math.min(100,data.saved/data.goal*100):0;$('goalPct').textContent=pct.toFixed(1)+'%';$('goalBar').style.width=pct+'%';$('goalRemain').textContent='目標まであと '+yen(Math.max(0,data.goal-data.saved));
+ const chart=[];for(let i=5;i>=0;i--){let d=new Date(Number(selectedMonth.slice(0,4)),Number(selectedMonth.slice(5))-1-i,1),m=iso(d).slice(0,7),v=data.entries.filter(e=>e.date.startsWith(m)).reduce((s,e)=>s+e.pay,0);chart.push({m:m.slice(5)+'月',v})}
+ $('chart').innerHTML=chart.map(x=>`<div style="display:grid;grid-template-columns:42px 1fr 75px;gap:8px;align-items:center;margin:9px 0"><small>${x.m}</small><div class="bar"><i style="width:${Math.max(...chart.map(y=>y.v),1)?x.v/Math.max(...chart.map(y=>y.v),1)*100:0}%"></i></div><small style="text-align:right">${yen(x.v)}</small></div>`).join('');
+ refreshJobSelect();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refreshJobSelect(){let old=$('workJob').value;$('workJob').innerHTML=data.jobs.map(j=>`<option>${esc(j.name)}</option>`).join('');if(data.jobs.some(j=>j.name===old))$('workJob').value=old;updateWorkFields()}
+function currentJob(){return data.jobs.find(j=>j.name===$('workJob').value)}
+function updateWorkFields(){let j=currentJob();$('lessonFields').classList.toggle('hidden',!j||j.type!=='lesson');$('hourFields').classList.toggle('hidden',!j||j.type!=='hourly');if(j&&j.type==='hourly')$('hourRate').value=j.rate;previewLesson();previewHour()}
+function lessonRate(){return document.querySelector('input[name=lessonType]:checked').value==='1対2'?2100:1900}
+function previewLesson(){$('lessonPreview').textContent=yen((Number($('lessonCount').value)||0)*lessonRate())}
+function mins(v){if(!/^\\d{2}:\\d{2}$/.test(v))return NaN;let [h,m]=v.split(':').map(Number);return h<24&&m<60?h*60+m:NaN}
+function overlap(a,b,c,d){return Math.max(0,Math.min(b,d)-Math.max(a,c))}
+function calcHourly(j){
+ let a=mins($('startTime').value),z=mins($('endTime').value),rest=Number($('breakMinutes').value)||0;
+ if(!Number.isFinite(a)||!Number.isFinite(z)||rest<0)return null;
+ let finish=z<=a?z+1440:z,total=finish-a;if(rest>=total)return null;
+ let night=0;for(let day=-1;day<=1;day++)night+=overlap(a,finish,day*1440+1320,day*1440+1740);
+ let breakNight=0;
+ if(rest>0&&$('breakExact').checked){
+  let bs=mins($('breakStart').value);if(!Number.isFinite(bs))return null;
+  let be=bs+rest;if(bs<a)bs+=1440,be=bs+rest;
+  if(be>finish)return null;
+  for(let day=-1;day<=1;day++)breakNight+=overlap(bs,be,day*1440+1320,day*1440+1740);
+ }else if(rest>0){breakNight=0;night=Math.max(0,night-rest)}
+ let n=Math.max(0,night-breakNight),normal=total-rest-n;
+ if(normal<0)return null;
+ return {normal,night:n,total:total-rest,pay:Math.round((normal*j.rate+n*j.rate*1.25)/60)};
+}
+function previewHour(){let j=currentJob();if(!j||j.type!=='hourly')return;let c=calcHourly(j);$('hourPay').textContent=c?yen(c.pay):'—';$('hourBreakdown').textContent=c?`通常 ${c.normal}分 ／ 深夜 ${c.night}分 ／ 実働 ${c.total}分`:'時刻・休憩時間を確認してください';}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));}));
+$('prev').onclick=()=>{let [y,m]=selectedMonth.split('-').map(Number),d=new Date(y,m-2,1);selectedMonth=iso(d).slice(0,7);render()};
+$('next').onclick=()=>{let [y,m]=selectedMonth.split('-').map(Number),d=new Date(y,m,1);selectedMonth=iso(d).slice(0,7);render()};
+$('thisMonth').onclick=()=>{selectedMonth=iso(new Date()).slice(0,7);render()};
+$('workJob').onchange=updateWorkFields;
+$('lessonCount').oninput=previewLesson;document.querySelectorAll('input[name=lessonType]').forEach(x=>x.onchange=previewLesson);
+['startTime','endTime','breakMinutes','breakStart','hourRate'].forEach(id=>$(id).addEventListener('input',()=>{let j=currentJob();if(j&&j.type==='hourly'){j.rate=Number($('hourRate').value)||0;previewHour()}}));
+$('breakExact').onchange=()=>{$('breakStartWrap').classList.toggle('hidden',!$('breakExact').checked);previewHour()};
+$('addWork').onclick=()=>{
+ let j=currentJob(),date=$('workDate').value;if(!j||!date)return alert('勤務先と勤務日を入力してください');
+ let item;
+ if(j.type==='lesson'){let n=Number($('lessonCount').value);if(!Number.isInteger(n)||n<1)return alert('コマ数を確認してください');let t=document.querySelector('input[name=lessonType]:checked').value,r=lessonRate();item={date,job:j.name,detail:`${t}・${n}コマ（${n*80}分）`,pay:n*r}}
+ else{j.rate=Number($('hourRate').value);let c=calcHourly(j);if(!c||j.rate<=0)return alert('時刻・休憩・時給を確認してください');item={date,job:j.name,detail:`${$('startTime').value}〜${$('endTime').value}・通常${c.normal}分・深夜${c.night}分・休憩${$('breakMinutes').value}分`,pay:c.pay}}
+ data.entries.push({...item,id:crypto.randomUUID()});save();alert('勤務を登録しました');
+};
+$('addJob').onclick=()=>{let name=$('newJobName').value.trim(),type=$('newJobType').value,rate=Number($('newJobRate').value);if(!name||data.jobs.some(j=>j.name===name)||rate<=0)return alert('勤務先名・単価を確認してください');data.jobs.push({name,type,rate});$('newJobName').value='';save()};
+$('newJobType').onchange=()=>{$('newRateLabel').textContent=$('newJobType').value==='lesson'?'1コマ単価（円）':'通常時給（円）'};
+$('addExpense').onclick=()=>{let name=$('expenseName').value.trim(),amount=Number($('expenseAmount').value);if(!name||amount<=0)return alert('内容と金額を確認してください');data.expenses.push({id:crypto.randomUUID(),name,amount,date:iso(new Date())});$('expenseAmount').value='';save()};
+$('goal').onchange=()=>{data.goal=Number($('goal').value)||0;save()};$('saved').onchange=()=>{data.saved=Number($('saved').value)||0;save()};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='my-pay-backup-'+iso(new Date())+'.json';a.click();URL.revokeObjectURL(url)};
+$('importData').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!Array.isArray(imported.jobs)||!Array.isArray(imported.entries)||!Array.isArray(imported.expenses))throw new Error('invalid');if(!confirm('現在のデータをバックアップ内容で置き換えます。よろしいですか？'))return;data=imported;save();$('goal').value=data.goal||0;$('saved').value=data.saved||0;refreshJobSelect();alert('バックアップを復元しました')}catch(err){alert('バックアップファイルを読み込めませんでした')}e.target.value=''};
+
+document.addEventListener('click',e=>{
+ let de=e.target.dataset.delEntry;if(de){data.entries=data.entries.filter(x=>x.id!==de);save()}
+ let dj=e.target.dataset.delJob;if(dj){if(confirm(`${dj}と関連する勤務記録を削除しますか？`)){data.jobs=data.jobs.filter(x=>x.name!==dj);data.entries=data.entries.filter(x=>x.job!==dj);save();refreshJobSelect()}}
+ let dx=e.target.dataset.delExpense;if(dx){data.expenses=data.expenses.filter(x=>x.id!==dx);save()}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.rate){let j=data.jobs.find(x=>x.name===e.target.dataset.rate);if(j){j.rate=Number(e.target.value)||0;save()}}});
+$('workDate').value=iso(new Date());$('goal').value=data.goal;$('saved').value=data.saved;
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
