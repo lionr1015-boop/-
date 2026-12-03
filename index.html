@@ -133,7 +133,7 @@ function currentJob(){return data.jobs.find(j=>j.name===$('workJob').value)}
 function updateWorkFields(){let j=currentJob();$('lessonFields').classList.toggle('hidden',!j||j.type!=='lesson');$('hourFields').classList.toggle('hidden',!j||j.type!=='hourly');if(j&&j.type==='hourly')$('hourRate').value=j.rate;previewLesson();previewHour()}
 function lessonRate(){return document.querySelector('input[name=lessonType]:checked').value==='1対2'?2100:1900}
 function previewLesson(){$('lessonPreview').textContent=yen((Number($('lessonCount').value)||0)*lessonRate())}
-function mins(v){if(!/^\\d{2}:\\d{2}$/.test(v))return NaN;let [h,m]=v.split(':').map(Number);return h<24&&m<60?h*60+m:NaN}
+function mins(v){if(!/^\d{2}:\d{2}$/.test(v))return NaN;let [h,m]=v.split(':').map(Number);return h<24&&m<60?h*60+m:NaN}
 function overlap(a,b,c,d){return Math.max(0,Math.min(b,d)-Math.max(a,c))}
 function calcHourly(j){
  let a=mins($('startTime').value),z=mins($('endTime').value),rest=Number($('breakMinutes').value)||0;
